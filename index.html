@@ -1,0 +1,312 @@
+<?php
+session_start();
+include("db.php");
+
+/* Default values */
+$total_donors = 0;
+$total_units = 0;
+$pending_requests = 0;
+
+/* Total Donors */
+$donor_query = "SELECT COUNT(*) AS total_donors FROM donors";
+$donor_result = mysqli_query($conn, $donor_query);
+if ($donor_result) {
+    $donor_data = mysqli_fetch_assoc($donor_result);
+    $total_donors = $donor_data['total_donors'] ?? 0;
+}
+
+/* Available Blood Units */
+$stock_query = "SELECT SUM(quantity) AS total_units FROM blood_stock";
+$stock_result = mysqli_query($conn, $stock_query);
+if ($stock_result) {
+    $stock_data = mysqli_fetch_assoc($stock_result);
+    $total_units = $stock_data['total_units'] ?? 0;
+}
+
+/* Pending Requests */
+$request_query = "SELECT COUNT(*) AS pending_requests FROM blood_requests WHERE status='Pending'";
+$request_result = mysqli_query($conn, $request_query);
+if ($request_result) {
+    $request_data = mysqli_fetch_assoc($request_result);
+    $pending_requests = $request_data['pending_requests'] ?? 0;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life SaverHub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <h2>Life SaverHub</h2>
+    <ul>
+        <li><a href="index.php"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="about.php"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+        <li><a href="donate.php"><i class="fa-solid fa-hand-holding-droplet"></i> Donate</a></li>
+        <li><a href="request.php"><i class="fa-solid fa-kit-medical"></i> Request</a></li>
+        <li><a href="availability.php"><i class="fa-solid fa-droplet"></i> Availability</a></li>
+
+        <?php if (isset($_SESSION['user_id'])) { ?>
+            <li><a href="my_account.php"><i class="fa-solid fa-user"></i> My Account</a></li>
+            <li><a href="logout.php"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        <?php } else { ?>
+            <li><a href="login.php"><i class="fa-solid fa-user"></i> User Login/Register</a></li>
+        <?php } ?>
+    </ul>
+</div>
+
+<hr>
+
+<!-- Hero Section -->
+<div class="hero-home">
+<div class="hero-content">
+    <h1>Welcome to Life SaverHub</h1>
+    <p>Donate blood, save lives, and support patients in need.</p>
+
+    <a href="donate.php" class="btn">Donate Blood</a>
+    <a href="request.php" class="btn">Request Blood</a>
+   </div>
+</div>
+
+<hr>
+
+<!-- Statistics -->
+<div class="stats-container">
+    <div class="stat-card">
+        <h3>Total Donors</h3>
+        <h2><?php echo $total_donors; ?></h2>
+        <p>Registered Donors</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Available Blood Units</h3>
+        <h2><?php echo $total_units; ?></h2>
+        <p>In Stock</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Requests</h3>
+        <h2><?php echo $pending_requests; ?></h2>
+        <p>Awaiting Approval</p>
+    </div>
+</div>
+
+<hr>
+
+<!-- About Section -->
+<div class="container">
+    <div class="card">
+        <h2>About Life SaverHub</h2>
+        <p>
+            Life SaverHub is a Blood Bank Management System designed to help manage blood donors,
+            blood stock, and emergency blood requests in an efficient and organized way.
+        </p>
+    </div>
+</div>
+
+<hr>
+
+<!-- Services Section -->
+<div class="container">
+    <div class="card">
+        <h2>Our Services</h2>
+
+        <div>
+            <h3>Blood Donation</h3>
+            <p>Register as a donor and contribute to saving lives.</p>
+        </div>
+
+        <div>
+            <h3>Blood Request</h3>
+            <p>Patients and hospitals can quickly request blood during emergency situations.</p>
+        </div>
+
+        <div>
+            <h3>Blood Availability</h3>
+            <p>Search available blood groups and check stock details.</p>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<!-- Why Donate -->
+<div class="container">
+    <div class="card">
+        <h2>Why Donate Blood?</h2>
+        <p>
+            A single blood donation can save lives. Blood is needed for surgeries,
+            accidents, cancer treatment, and many medical emergencies.
+        </p>
+    </div>
+</div>
+
+<hr>
+
+<!-- Blood Groups -->
+<div class="container">
+    <div class="card">
+        <h2>Available Blood Groups</h2>
+        <p>
+            <span class="blood">A+</span>
+            <span class="blood">A-</span>
+            <span class="blood">B+</span>
+            <span class="blood">B-</span>
+            <span class="blood">AB+</span>
+            <span class="blood">AB-</span>
+            <span class="blood">O+</span>
+            <span class="blood">O-</span>
+        </p>
+    </div>
+</div>
+
+<hr>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-column">
+            <h3>Contact</h3>
+            <p><b>Address:</b><br>
+            C-56/1, Anusandhan Bhawan, Sector-62, Noida, Uttar Pradesh-201307</p>
+
+            <p><b>Contact Number:</b><br>
+            +91-9650816031</p>
+
+            <p><b>Email:</b><br>
+            Life_saverHub@cdac.in</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>Important Links</h3>
+            <p><a href="availability.php">Search Blood Availability</a></p>
+            <p><a href="donate.php">Donate Blood</a></p>
+            <p><a href="request.php">Request Blood</a></p>
+            <p><a href="login.php">User Login</a></p>
+            <p><a href="about.php">About Us</a></p>
+        </div>
+
+        <div class="footer-column">
+            <h3>Policies</h3>
+            <p><a href="#">Terms & Conditions</a></p>
+            <p><a href="#">Privacy Policy</a></p>
+            <p><a href="#">Accessibility Statement</a></p>
+        </div>
+    </div>
+</footer>
+
+<!-- ================= ADVANCED CHATBOT ================= -->
+
+<div id="chatbot-icon" onclick="toggleChat()">💬</div>
+
+<div id="chatbox">
+    <div class="chat-header">
+        Blood Assistant
+        <span onclick="toggleChat()">✖</span>
+    </div>
+
+    <div id="chat-content"></div>
+
+    <!-- QUICK BUTTONS -->
+    <div class="quick-btns">
+        <button onclick="quickMsg('blood')">Blood</button>
+        <button onclick="quickMsg('donate')">Donate</button>
+        <button onclick="quickMsg('request')">Request</button>
+        <button onclick="quickMsg('contact')">Contact</button>
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type..." onkeypress="handleEnter(event)">
+        <button onclick="startVoice()">🎤</button>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+
+<script>
+function toggleChat() {
+    let box = document.getElementById("chatbox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+function quickMsg(text){
+    document.getElementById("userInput").value = text;
+    sendMessage();
+}
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let msg = input.value.trim();
+    if(msg==="") return;
+
+    let chat = document.getElementById("chat-content");
+
+    chat.innerHTML += "<div><b>You:</b> " + msg + "</div>";
+
+    input.value = "";
+
+    // typing animation
+    chat.innerHTML += "<div id='typing'>Bot is typing...</div>";
+    chat.scrollTop = chat.scrollHeight;
+
+    setTimeout(()=>{
+        document.getElementById("typing").remove();
+
+        let reply = getReply(msg.toLowerCase());
+
+        chat.innerHTML += "<div style='color:blue;'><b>Bot:</b> " + reply + "</div>";
+        chat.scrollTop = chat.scrollHeight;
+    },1000);
+}
+
+function handleEnter(e){
+    if(e.key==="Enter") sendMessage();
+}
+
+/* SMART REPLIES */
+function getReply(msg){
+
+    if(msg.includes("hello") || msg.includes("hi")){
+        return "Hello 👋 Welcome to Life SaverHub!";
+    }
+
+    if(msg.includes("blood")){
+        return "You can check available blood in Availability section.";
+    }
+
+    if(msg.includes("donate")){
+        return "Go to Donate page and fill the form ❤️";
+    }
+
+    if(msg.includes("request")){
+        return "Go to Request page to request blood.";
+    }
+
+    if(msg.includes("contact")){
+        return "Call us at +91-9650816031";
+    }
+
+    return "Sorry, I didn’t understand. Try: blood / donate / request";
+}
+
+/* VOICE INPUT 🎤 */
+function startVoice(){
+    let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.start();
+
+    recognition.onresult = function(event){
+        let text = event.results[0][0].transcript;
+        document.getElementById("userInput").value = text;
+        sendMessage();
+    }
+}
+</script>
+</body>
+</html>
